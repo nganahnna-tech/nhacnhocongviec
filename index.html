@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoTask - Schedule & Tasks</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-clock"></i> ChronoTask
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</li>
+                <li data-view="schedule"><i class="fa-regular fa-calendar"></i> Schedule</li>
+                <li data-view="tasks"><i class="fa-solid fa-list-check"></i> Tasks</li>
+            </ul>
+            <div class="theme-switch-wrapper">
+                <label class="theme-switch" for="checkbox">
+                    <input type="checkbox" id="checkbox" />
+                    <div class="slider round">
+                        <i class="fa-solid fa-sun icon-sun"></i>
+                        <i class="fa-solid fa-moon icon-moon"></i>
+                    </div>
+                </label>
+                <span class="theme-text">Dark Mode</span>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            <!-- Header -->
+            <header class="top-header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn-primary" id="add-btn" style="display: none;"><i class="fa-solid fa-plus"></i> <span id="add-btn-text">Add</span></button>
+                    <div class="date-display" id="current-date-display"></div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="dashboard-grid">
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>Completion</h3>
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="100" height="100">
+                                    <circle class="progress-ring__circle-bg" stroke-width="8" fill="transparent" r="40" cx="50" cy="50"/>
+                                    <circle class="progress-ring__circle" stroke-width="8" fill="transparent" r="40" cx="50" cy="50"/>
+                                </svg>
+                                <span class="progress-text" id="dash-completion-text">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Today's Schedule</h3>
+                        <div class="event-list" id="dash-today-schedule">
+                            <!-- Events injected via JS -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Upcoming Tasks</h3>
+                        <div class="task-list" id="dash-upcoming-tasks">
+                            <!-- Tasks injected via JS -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Overdue Tasks</h3>
+                        <div class="task-list overdue" id="dash-overdue-tasks">
+                            <!-- Overdue tasks injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schedule View -->
+            <section id="view-schedule" class="view-section">
+                <div class="schedule-controls">
+                    <button class="btn-icon" id="prev-month"><i class="fa-solid fa-chevron-left"></i></button>
+                    <h2 id="calendar-month-year">Month Year</h2>
+                    <button class="btn-icon" id="next-month"><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="btn-secondary" id="today-btn">Today</button>
+                </div>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Calendar days injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks View -->
+            <section id="view-tasks" class="view-section">
+                <div class="task-filters">
+                    <select id="task-filter-status" class="filter-select">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select id="task-filter-priority" class="filter-select">
+                        <option value="all">All Priorities</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="task-list-full" id="full-task-list">
+                    <!-- Tasks injected via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="task-modal-title">Add Task</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form">
+                    <input type="hidden" id="task-id">
+                    <div class="form-group">
+                        <label for="task-title">Task Name</label>
+                        <input type="text" id="task-title" required placeholder="Enter task name">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-desc">Description</label>
+                        <textarea id="task-desc" rows="3" placeholder="Enter description"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-deadline">Deadline (Date & Time)</label>
+                            <input type="datetime-local" id="task-deadline" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-priority">Priority</label>
+                            <select id="task-priority">
+                                <option value="urgent">Urgent</option>
+                                <option value="high">High</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Checklist</label>
+                        <div id="checklist-container">
+                            <!-- Checklist items injected via JS -->
+                        </div>
+                        <button type="button" class="btn-text" id="add-checklist-item"><i class="fa-solid fa-plus"></i> Add Subtask</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary close-modal-btn">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="event-modal-title">Add Event</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="event-form">
+                    <input type="hidden" id="event-id">
+                    <div class="form-group">
+                        <label for="event-title">Event Name</label>
+                        <input type="text" id="event-title" required placeholder="Enter event name">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="event-date">Date</label>
+                            <input type="date" id="event-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="event-time">Time</label>
+                            <input type="time" id="event-time">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-desc">Description</label>
+                        <textarea id="event-desc" rows="3" placeholder="Enter description"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary close-modal-btn">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Day Modal (for calendar clicks) -->
+    <div class="modal-overlay" id="day-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="day-modal-title">Events for Date</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="day-events-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="notification-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
